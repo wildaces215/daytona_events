@@ -1,0 +1,43 @@
+name: Refresh events weekly
+
+on:
+  schedule:
+    # Weekly, Monday 06:00 UTC (2:00 AM EDT / 1:00 AM EST)
+    - cron: "0 6 * * 1"
+  workflow_dispatch: {}   # allows manual runs from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-events
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Fetch latest events and rebuild board
+        run: python refresh.py
+
+      - name: Commit and push if data changed
+        run: |
+          if git diff --quiet; then
+            echo "No changes in events — nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html data.json
+          git commit -m "Weekly refresh of events"
+          git push
