@@ -2,7 +2,7 @@
 
 A single-page board of **in-person events within 50 miles of Daytona Beach, FL** — pulled from Eventbrite and Meetup. Static site, no backend, no build step.
 
-**Live:** deployed on Vercel (see repo deployments).
+**Live:** https://daytona-events-wildaces215.vercel.app/ — static deployment on Vercel, auto-deployed from `main` on every push.
 
 ## What it shows
 
